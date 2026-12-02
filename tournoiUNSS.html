@@ -282,10 +282,12 @@ th{color:#fff;font-weight:700;font-size:.78rem;text-transform:uppercase;letter-s
 #printArea{display:none;}
 #printArea h1{font-size:1.4rem;margin:0 0 4px;}
 #printArea h2{font-size:1.15rem;margin:0 0 10px;color:#475569;}
-#printArea h3{font-size:1rem;margin:16px 0 6px;}
-#printArea table{width:100%;border-collapse:collapse;}
-#printArea th,#printArea td{border:1px solid #cbd5e1;padding:5px 8px;font-size:.85rem;text-align:left;}
+#printArea h3{font-size:1rem;margin:16px 0 6px;color:#334155;}
+#printArea .pool-color-block,#printArea .phase-group{margin-bottom:12px;}
 @media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  #printArea th{position:static;}
+  #printArea .table-wrap{overflow:visible;}
   body *{visibility:hidden;}
   #printArea,#printArea *{visibility:visible;}
   #printArea{display:block;position:absolute;left:0;top:0;width:100%;}
@@ -1397,7 +1399,9 @@ function exportStandingsPdf(){
   if(t.poolCount>1 && t.poules.some(p=>p.length)){
     t.poules.forEach((p,i)=>{
       if(!p.length) return;
-      body += "<h3>Poule "+String.fromCharCode(65+i)+"</h3>" + standingsTable(t, poolStandings(t,i), "", i);
+      body += '<div class="pool-color-block" style="--pc:'+poolColorVar(i)+';--pt:'+poolTintVar(i)+';">'
+        + '<div class="pool-color-header">🏐 Poule '+String.fromCharCode(65+i)+'</div>'
+        + '<div class="pool-color-body">'+standingsTable(t, poolStandings(t,i), "", i)+'</div></div>';
     });
   } else {
     body += standingsTable(t, overallStandings(t), "Classement");
@@ -1406,12 +1410,12 @@ function exportStandingsPdf(){
   if(ranking){
     let rank = 1;
     const rows = ranking.map(g=>{
-      const label = g.teamIds.map(id=>esc(teamName(t,id))).join(" / ");
+      const label = g.teamIds.map(id=>teamColorDot(t,id)+esc(teamName(t,id))).join(" / ");
       const rankLabel = g.tied ? (rank+"-"+(rank+g.teamIds.length-1)+" ex æquo") : String(rank);
       rank += g.teamIds.length;
-      return [rankLabel, label];
+      return ["<b>"+rankLabel+"</b>", label];
     });
-    body += "<h3>Classement final</h3>" + dataTable(["Rang","Équipe"], rows);
+    body += "<h3>🏆 Classement final</h3>" + dataTable(["Rang","Équipe"], rows).replace('class="standings"','class="standings auto-width"');
   }
   printHtml(t.nom + " — " + catLabel, body);
 }
@@ -1450,9 +1454,13 @@ function exportMatchesPdf(){
       : key.indexOf("elimR")===0 ? elimRoundLabel(key, t)
       : PHASE_LABELS[key];
     const rows = list.map(m=>[
-      esc(teamName(t,m.teamA)), m.scoreA+" - "+m.scoreB, esc(teamName(t,m.teamB)), resultBadgeText(t,m)
+      teamColorDot(t,m.teamA)+esc(teamName(t,m.teamA)), '<span class="score-chip">'+m.scoreA+' - '+m.scoreB+'</span>', teamColorDot(t,m.teamB)+esc(teamName(t,m.teamB)), resultBadgeText(t,m)
     ]);
-    body += "<h3>"+esc(title)+"</h3>" + dataTable(["Équipe A","Score","Équipe B","Résultat"], rows);
+    const titleStyle = isPool ? ' style="color:'+poolColorVar(parseInt(key.replace("poule",""),10))+';"' : '';
+    const group = '<div class="phase-group"><div class="phase-title"'+titleStyle+'>🏐 '+esc(title)+'</div>' + dataTable(["Équipe A","Score","Équipe B","Résultat"], rows) + '</div>';
+    body += isPool
+      ? '<div class="pool-color-block" style="--pc:'+poolColorVar(parseInt(key.replace("poule",""),10))+';--pt:'+poolTintVar(parseInt(key.replace("poule",""),10))+';">'+group+'</div>'
+      : group;
   });
   if(!body) body = "<p>Aucun match joué pour le moment.</p>";
   printHtml(t.nom + " — " + catLabel + " — Matchs joués", body);
