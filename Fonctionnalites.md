@@ -69,6 +69,10 @@ Concevoir un fichier html unique, permettant la gestion de tournoi UNSS en futsa
 * En cas de conflit (modifications sur deux appareils), la version la plus récente (horodatage) est conservée
 * Je veux pouvoir utiliser le tournoi hors connexion (pas de wifi/4G disponible au gymnase) : une fois l'application ouverte au moins une fois avec une connexion, elle doit continuer à s'ouvrir et fonctionner normalement sans connexion internet
 
+# Déroulé d'un match
+* Le bouton « Démarrer » d'un match l'ouvre (bandeau avec équipes, score, chrono à la durée réglée) sans lancer le chrono
+* Un bouton distinct « Lancer le match » démarre le chrono au coup d'envoi
+
 # Export PDF
 * Dans le classement, je veux pouvoir exporter en PDF le classement et/ou les matchs déjà réalisés (avec leur score)
 * L'export du classement inclut le classement par poule (ou le classement général si une seule poule) ainsi que le classement final s'il est disponible

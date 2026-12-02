@@ -41,7 +41,12 @@ L'application peut fonctionner **sans aucune connexion internet**, par exemple d
 - Dès que la connexion revient (retour au wifi, par exemple en rentrant du gymnase), la synchronisation reprend automatiquement et envoie les données saisies hors ligne vers le Google Sheet partagé.
 - Conseil : avant le jour du tournoi, ouvrez une fois l'application sur chaque appareil (tablette et ordinateur) avec une connexion internet, pour être certain que la mise en mémoire hors ligne est bien en place.
 
-## 5. Export PDF du classement et des matchs joués
+## 5. Ouverture et lancement d'un match
+
+- Le bouton **▶ Démarrer** d'un match du calendrier **ouvre** le match (bandeau en haut avec les équipes, le score et le chrono à la durée réglée), sans lancer le chrono.
+- Le bouton **⏱ Lancer le match (démarrer le chrono)** du bandeau déclenche ensuite le chrono au coup d'envoi. Il devient **⏸ Pause** / **▶ Reprendre** pendant le match.
+
+## 6. Export PDF du classement et des matchs joués
 
 Dans la section **📊 Classement**, deux boutons sont proposés (la mise en forme et les couleurs de l'écran sont conservées) :
 - **📄 Export PDF classement** : classement par poule (ou général s'il n'y a qu'une poule) et classement final s'il est disponible.

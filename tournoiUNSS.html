@@ -1133,8 +1133,9 @@ function startMatch(id){
   if(live && live.m.id!==id){ alert("Un match est déjà en cours dans ce tournoi. Terminez-le ou déclarez un abandon avant d'en démarrer un autre."); return; }
   const {m} = findMatch(id);
   if(!m) return;
-  m.status = "live"; m.timer.running = true; m.timer.startedAt = nowSec();
+  m.status = "live"; m.timer.running = false; m.timer.startedAt = null;
   saveDB(); render();
+  document.getElementById("liveBanner")?.scrollIntoView({behavior:"smooth"});
 }
 function pauseMatch(id){ const {m}=findMatch(id); if(!m) return; stopTimer(m); saveDB(); render(); }
 function resumeMatch(id){ const {m}=findMatch(id); if(!m) return; m.timer.running=true; m.timer.startedAt=nowSec(); saveDB(); render(); }
@@ -1592,7 +1593,9 @@ function renderLiveBanner(){
       + '<div class="live-controls">'
       + (m.timer.running
           ? '<button class="btn" data-action="pause-match" data-id="'+m.id+'">⏸ Pause</button>'
-          : '<button class="btn" data-action="resume-match" data-id="'+m.id+'">▶ Reprendre</button>')
+          : (m.timer.accumulatedSec===0
+              ? '<button class="btn accent" data-action="resume-match" data-id="'+m.id+'">⏱ Lancer le match (démarrer le chrono)</button>'
+              : '<button class="btn" data-action="resume-match" data-id="'+m.id+'">▶ Reprendre</button>'))
       + '<button class="btn accent" data-action="finish-match" data-id="'+m.id+'">🏁 Terminer le match</button>'
       + '</div>'
       + '<div class="live-abandon-link">En cas d\'abandon : '
