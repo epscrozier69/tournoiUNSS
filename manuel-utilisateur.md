@@ -40,3 +40,10 @@ L'application peut fonctionner **sans aucune connexion internet**, par exemple d
 - Pendant l'utilisation hors connexion, le badge de synchronisation affichera ⚠️ **Hors ligne** : c'est normal, les données restent enregistrées sur l'appareil.
 - Dès que la connexion revient (retour au wifi, par exemple en rentrant du gymnase), la synchronisation reprend automatiquement et envoie les données saisies hors ligne vers le Google Sheet partagé.
 - Conseil : avant le jour du tournoi, ouvrez une fois l'application sur chaque appareil (tablette et ordinateur) avec une connexion internet, pour être certain que la mise en mémoire hors ligne est bien en place.
+
+## 5. Export PDF du classement et des matchs joués
+
+- Dans la section **📊 Classement**, le bouton **📄 Export PDF** ouvre la fenêtre d'impression du navigateur avec le classement (par poule, ou général s'il n'y a qu'une poule) et le classement final s'il est disponible.
+- Dans la section **📋 Calendrier des matchs**, le bouton **📄 Export PDF matchs joués** (visible dès qu'au moins un match est terminé) ouvre la fenêtre d'impression avec la liste des matchs déjà joués et leur score, regroupés par poule/phase.
+- Dans la fenêtre d'impression qui s'ouvre, choisissez **Enregistrer au format PDF** (ou l'imprimante souhaitée) pour obtenir le fichier PDF.
+- Ces exports fonctionnent même sans connexion internet.

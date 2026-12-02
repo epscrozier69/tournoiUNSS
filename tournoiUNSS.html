@@ -278,6 +278,22 @@ th{color:#fff;font-weight:700;font-size:.78rem;text-transform:uppercase;letter-s
   .team-score-btn{min-width:130px;padding:14px 16px;}
   #chronoDisplay{font-size:3rem;min-width:0;}
 }
+.pdf-export-row{text-align:right;margin-bottom:8px;}
+#printArea{display:none;}
+#printArea h1{font-size:1.4rem;margin:0 0 4px;}
+#printArea h2{font-size:1.15rem;margin:0 0 10px;color:#475569;}
+#printArea h3{font-size:1rem;margin:16px 0 6px;}
+#printArea table{width:100%;border-collapse:collapse;}
+#printArea th,#printArea td{border:1px solid #cbd5e1;padding:5px 8px;font-size:.85rem;text-align:left;}
+@media print{
+  body *{visibility:hidden;}
+  #printArea,#printArea *{visibility:visible;}
+  #printArea{display:block;position:absolute;left:0;top:0;width:100%;}
+  @page{size:auto;margin:10mm;}
+  #printArea table{page-break-inside:auto;}
+  #printArea tr{page-break-inside:avoid;}
+  #printArea thead{display:table-header-group;}
+}
 </style>
 </head>
 <body>
@@ -297,6 +313,7 @@ th{color:#fff;font-weight:700;font-size:.78rem;text-transform:uppercase;letter-s
 </nav>
 <nav id="catTabsBar" class="hidden"></nav>
 <main id="app"></main>
+<div id="printArea"></div>
 
 <script>
 /* ===================== CONSTANTES ===================== */
@@ -1368,6 +1385,79 @@ function importBackup(file){
   reader.readAsText(file);
 }
 
+/* ===================== EXPORT PDF (impression) ===================== */
+function printHtml(title, bodyHtml){
+  document.getElementById("printArea").innerHTML = '<h1>UNSS Gestion tournoi futsal</h1><h2>'+esc(title)+'</h2>' + bodyHtml;
+  window.print();
+}
+function exportStandingsPdf(){
+  const t = currentTournament(); if(!t) return;
+  const catLabel = CATEGORIES_BY_TYPE[t.gender].find(c=>c.key===t.category).label;
+  let body = "";
+  if(t.poolCount>1 && t.poules.some(p=>p.length)){
+    t.poules.forEach((p,i)=>{
+      if(!p.length) return;
+      body += "<h3>Poule "+String.fromCharCode(65+i)+"</h3>" + standingsTable(t, poolStandings(t,i), "", i);
+    });
+  } else {
+    body += standingsTable(t, overallStandings(t), "Classement");
+  }
+  const ranking = computeFinalRanking(t);
+  if(ranking){
+    let rank = 1;
+    const rows = ranking.map(g=>{
+      const label = g.teamIds.map(id=>esc(teamName(t,id))).join(" / ");
+      const rankLabel = g.tied ? (rank+"-"+(rank+g.teamIds.length-1)+" ex æquo") : String(rank);
+      rank += g.teamIds.length;
+      return [rankLabel, label];
+    });
+    body += "<h3>Classement final</h3>" + dataTable(["Rang","Équipe"], rows);
+  }
+  printHtml(t.nom + " — " + catLabel, body);
+}
+function exportMatchesPdf(){
+  const t = currentTournament(); if(!t) return;
+  const catLabel = CATEGORIES_BY_TYPE[t.gender].find(c=>c.key===t.category).label;
+  const byPhase = {};
+  t.matches.filter(m=>m.status==="done").forEach(m=>{
+    let key;
+    if(m.phase==="poule") key = "poule"+m.poolIndex;
+    else if(typeof m.phase==="string" && m.phase.indexOf("elimR")===0) key = m.phase.split("_")[0];
+    else if(typeof m.phase==="string" && m.phase.indexOf("rtier")===0) key = "rtier"+m.phase.replace("rtier","").split("_")[0];
+    else key = m.phase;
+    (byPhase[key] = byPhase[key]||[]).push(m);
+  });
+  const poolKeys = [];
+  for(let i=0;i<t.poolCount;i++) if(byPhase["poule"+i]) poolKeys.push("poule"+i);
+  const finalKeys = [];
+  ["demi1","demi2","clDernier","cl3e","finale","cl34"].forEach(k=>{ if(byPhase[k]) finalKeys.push(k); });
+  Object.keys(byPhase).filter(k=>k.indexOf("rang")===0)
+    .sort((a,b)=>parseInt(a.replace("rang",""),10)-parseInt(b.replace("rang",""),10))
+    .forEach(k=>finalKeys.push(k));
+  Object.keys(byPhase).filter(k=>k.indexOf("rtier")===0)
+    .sort((a,b)=>parseInt(a.replace("rtier",""),10)-parseInt(b.replace("rtier",""),10))
+    .forEach(k=>finalKeys.push(k));
+  Object.keys(byPhase).filter(k=>k.indexOf("elimR")===0)
+    .sort((a,b)=>parseInt(a.replace("elimR",""),10)-parseInt(b.replace("elimR",""),10))
+    .forEach(k=>finalKeys.push(k));
+  let body = "";
+  poolKeys.concat(finalKeys).forEach(key=>{
+    const list = byPhase[key];
+    const isPool = key.indexOf("poule")===0;
+    const title = isPool ? "Poule " + String.fromCharCode(65+parseInt(key.replace("poule",""),10))
+      : key.indexOf("rang")===0 ? rangLabel(key)
+      : key.indexOf("rtier")===0 ? tierLabel(key)
+      : key.indexOf("elimR")===0 ? elimRoundLabel(key, t)
+      : PHASE_LABELS[key];
+    const rows = list.map(m=>[
+      esc(teamName(t,m.teamA)), m.scoreA+" - "+m.scoreB, esc(teamName(t,m.teamB)), resultBadgeText(t,m)
+    ]);
+    body += "<h3>"+esc(title)+"</h3>" + dataTable(["Équipe A","Score","Équipe B","Résultat"], rows);
+  });
+  if(!body) body = "<p>Aucun match joué pour le moment.</p>";
+  printHtml(t.nom + " — " + catLabel + " — Matchs joués", body);
+}
+
 /* ===================== RENDU ===================== */
 function dataTable(headers, rows){
   let h = '<div class="table-wrap"><table class="standings"><thead><tr>';
@@ -1708,6 +1798,7 @@ function renderMatches(t){
   const collapsed = isCollapsed("matches");
   let html = '<div class="card"><h2 class="collapsible-title" data-action="toggle-section" data-section="matches"><span>📋 Calendrier des matchs</span><span class="chevron'+(collapsed?" collapsed":"")+'">▾</span></h2>';
   if(!collapsed){
+    if(cs.matches.some(m=>m.status==="done")) html += '<div class="pdf-export-row"><button class="btn small" data-action="export-matches-pdf">📄 Export PDF matchs joués</button></div>';
     const groupHtml = key=>{
       const list = byPhase[key];
       const isPool = key.startsWith("poule");
@@ -1755,6 +1846,7 @@ function renderStandings(t){
   const collapsed = isCollapsed("standings");
   let html = '<div class="card"><h2 class="collapsible-title" data-action="toggle-section" data-section="standings"><span>📊 Classement — '+esc(catLabel)+'</span><span class="chevron'+(collapsed?" collapsed":"")+'">▾</span></h2>';
   if(!collapsed){
+    html += '<div class="pdf-export-row"><button class="btn small" data-action="export-standings-pdf">📄 Export PDF</button></div>';
     if(cs.poolCount>1 && cs.poules.some(p=>p.length)){
       html += '<div class="standings-row">';
       cs.poules.forEach((p,i)=>{
@@ -1962,6 +2054,8 @@ document.body.addEventListener("click", e=>{
     case "shootout": setShootoutWinner(el.dataset.id, el.dataset.team); break;
     case "scroll-live": document.getElementById("liveBanner")?.scrollIntoView({behavior:"smooth"}); break;
     case "export-backup": exportBackup(); break;
+    case "export-standings-pdf": exportStandingsPdf(); break;
+    case "export-matches-pdf": exportMatchesPdf(); break;
     case "sync-now": syncOnOpen(); break;
   }
 });
