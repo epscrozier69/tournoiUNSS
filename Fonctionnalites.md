@@ -72,5 +72,6 @@ Concevoir un fichier html unique, permettant la gestion de tournoi UNSS en futsa
 # Export PDF
 * Dans le classement, je veux pouvoir exporter en PDF le classement et/ou les matchs déjà réalisés (avec leur score)
 * L'export du classement inclut le classement par poule (ou le classement général si une seule poule) ainsi que le classement final s'il est disponible
-* L'export des matchs ne reprend que les matchs déjà terminés (pas les matchs à venir), regroupés par poule/phase, avec le score et le résultat de chacun
+* Deux choix d'export : « classement » seul, ou « classement + matchs » (les matchs joints sont uniquement ceux déjà terminés, regroupés par poule/phase, avec le score et le résultat)
+* Les couleurs et la mise en forme de l'écran sont conservées dans le PDF
 * Ces exports fonctionnent aussi hors connexion, comme le reste de l'application

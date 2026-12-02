@@ -43,7 +43,9 @@ L'application peut fonctionner **sans aucune connexion internet**, par exemple d
 
 ## 5. Export PDF du classement et des matchs joués
 
-- Dans la section **📊 Classement**, le bouton **📄 Export PDF** ouvre la fenêtre d'impression du navigateur avec le classement (par poule, ou général s'il n'y a qu'une poule) et le classement final s'il est disponible.
-- Dans la section **📋 Calendrier des matchs**, le bouton **📄 Export PDF matchs joués** (visible dès qu'au moins un match est terminé) ouvre la fenêtre d'impression avec la liste des matchs déjà joués et leur score, regroupés par poule/phase.
+Dans la section **📊 Classement**, deux boutons sont proposés (la mise en forme et les couleurs de l'écran sont conservées) :
+- **📄 Export PDF classement** : classement par poule (ou général s'il n'y a qu'une poule) et classement final s'il est disponible.
+- **📄 Export PDF classement + matchs** : le même classement, suivi de la liste des matchs déjà joués avec leur score, regroupés par poule/phase.
+- Les deux boutons ouvrent la fenêtre d'impression du navigateur.
 - Dans la fenêtre d'impression qui s'ouvre, choisissez **Enregistrer au format PDF** (ou l'imprimante souhaitée) pour obtenir le fichier PDF.
 - Ces exports fonctionnent même sans connexion internet.

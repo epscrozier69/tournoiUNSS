@@ -1392,9 +1392,14 @@ function printHtml(title, bodyHtml){
   document.getElementById("printArea").innerHTML = '<h1>UNSS Gestion tournoi futsal</h1><h2>'+esc(title)+'</h2>' + bodyHtml;
   window.print();
 }
-function exportStandingsPdf(){
+function exportStandingsPdf(withMatches){
   const t = currentTournament(); if(!t) return;
   const catLabel = CATEGORIES_BY_TYPE[t.gender].find(c=>c.key===t.category).label;
+  let body = standingsPdfBody(t);
+  if(withMatches) body += "<h2 style=\"margin-top:20px\">Matchs joués</h2>" + matchesPdfBody(t);
+  printHtml(t.nom + " — " + catLabel + (withMatches ? " — Classement et matchs joués" : " — Classement"), body);
+}
+function standingsPdfBody(t){
   let body = "";
   if(t.poolCount>1 && t.poules.some(p=>p.length)){
     t.poules.forEach((p,i)=>{
@@ -1417,11 +1422,9 @@ function exportStandingsPdf(){
     });
     body += "<h3>🏆 Classement final</h3>" + dataTable(["Rang","Équipe"], rows).replace('class="standings"','class="standings auto-width"');
   }
-  printHtml(t.nom + " — " + catLabel, body);
+  return body;
 }
-function exportMatchesPdf(){
-  const t = currentTournament(); if(!t) return;
-  const catLabel = CATEGORIES_BY_TYPE[t.gender].find(c=>c.key===t.category).label;
+function matchesPdfBody(t){
   const byPhase = {};
   t.matches.filter(m=>m.status==="done").forEach(m=>{
     let key;
@@ -1462,8 +1465,7 @@ function exportMatchesPdf(){
       ? '<div class="pool-color-block" style="--pc:'+poolColorVar(parseInt(key.replace("poule",""),10))+';--pt:'+poolTintVar(parseInt(key.replace("poule",""),10))+';">'+group+'</div>'
       : group;
   });
-  if(!body) body = "<p>Aucun match joué pour le moment.</p>";
-  printHtml(t.nom + " — " + catLabel + " — Matchs joués", body);
+  return body || "<p>Aucun match joué pour le moment.</p>";
 }
 
 /* ===================== RENDU ===================== */
@@ -1806,7 +1808,6 @@ function renderMatches(t){
   const collapsed = isCollapsed("matches");
   let html = '<div class="card"><h2 class="collapsible-title" data-action="toggle-section" data-section="matches"><span>📋 Calendrier des matchs</span><span class="chevron'+(collapsed?" collapsed":"")+'">▾</span></h2>';
   if(!collapsed){
-    if(cs.matches.some(m=>m.status==="done")) html += '<div class="pdf-export-row"><button class="btn small" data-action="export-matches-pdf">📄 Export PDF matchs joués</button></div>';
     const groupHtml = key=>{
       const list = byPhase[key];
       const isPool = key.startsWith("poule");
@@ -1854,7 +1855,7 @@ function renderStandings(t){
   const collapsed = isCollapsed("standings");
   let html = '<div class="card"><h2 class="collapsible-title" data-action="toggle-section" data-section="standings"><span>📊 Classement — '+esc(catLabel)+'</span><span class="chevron'+(collapsed?" collapsed":"")+'">▾</span></h2>';
   if(!collapsed){
-    html += '<div class="pdf-export-row"><button class="btn small" data-action="export-standings-pdf">📄 Export PDF</button></div>';
+    html += '<div class="pdf-export-row"><button class="btn small" data-action="export-standings-pdf">📄 Export PDF classement</button> <button class="btn small" data-action="export-full-pdf">📄 Export PDF classement + matchs</button></div>';
     if(cs.poolCount>1 && cs.poules.some(p=>p.length)){
       html += '<div class="standings-row">';
       cs.poules.forEach((p,i)=>{
@@ -2062,8 +2063,8 @@ document.body.addEventListener("click", e=>{
     case "shootout": setShootoutWinner(el.dataset.id, el.dataset.team); break;
     case "scroll-live": document.getElementById("liveBanner")?.scrollIntoView({behavior:"smooth"}); break;
     case "export-backup": exportBackup(); break;
-    case "export-standings-pdf": exportStandingsPdf(); break;
-    case "export-matches-pdf": exportMatchesPdf(); break;
+    case "export-standings-pdf": exportStandingsPdf(false); break;
+    case "export-full-pdf": exportStandingsPdf(true); break;
     case "sync-now": syncOnOpen(); break;
   }
 });
