@@ -54,3 +54,11 @@ Dans la section **📊 Classement**, deux boutons sont proposés (la mise en for
 - Les deux boutons ouvrent la fenêtre d'impression du navigateur.
 - Dans la fenêtre d'impression qui s'ouvre, choisissez **Enregistrer au format PDF** (ou l'imprimante souhaitée) pour obtenir le fichier PDF.
 - Ces exports fonctionnent même sans connexion internet.
+
+## 7. Installer l'application sur la tablette (PWA)
+
+1. Ouvrir https://epscrozier69.github.io/tournoiUNSS/tournoiUNSS.html dans **Chrome** avec une connexion internet.
+2. Attendre le badge **📴 Disponible hors-ligne**.
+3. Menu Chrome (⋮) → **Installer l'application** (ou **Ajouter à l'écran d'accueil**).
+4. Une icône orange « UNSS » apparaît sur l'écran d'accueil : l'application s'ouvre en plein écran et fonctionne sans connexion. Les données restent sur l'appareil.
+- Après une mise à jour de l'application, elle se met à jour toute seule à la prochaine ouverture avec connexion.

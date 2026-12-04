@@ -79,3 +79,6 @@ Concevoir un fichier html unique, permettant la gestion de tournoi UNSS en futsa
 * Deux choix d'export : « classement » seul, ou « classement + matchs » (les matchs joints sont uniquement ceux déjà terminés, regroupés par poule/phase, avec le score et le résultat)
 * Les couleurs et la mise en forme de l'écran sont conservées dans le PDF
 * Ces exports fonctionnent aussi hors connexion, comme le reste de l'application
+# Application installable (PWA)
+* L'application peut être installée sur l'écran d'accueil de la tablette/téléphone/ordinateur et s'ouvre alors comme une application (plein écran, icône « UNSS », sans barre d'adresse)
+* Elle reste utilisable hors connexion une fois ouverte au moins une fois en ligne
